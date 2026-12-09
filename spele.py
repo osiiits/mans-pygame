@@ -14,7 +14,7 @@ pygame.init()
 # --- 1. IESTATĪJUMI (DROŠI MAINI ŠĪS VĒRTĪBAS!) ---
 PLATUMS = 600
 AUGSTUMS = 400
-FONA_KRASA = (25, 30, 45)        # Tumši zils fons (R, G, B)
+FONA_KRASA = (26, 45, 50)        # Tumši zils fons (R, G, B)
 SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
 MONETAS_KRASA = (255, 215, 0)    # Zelta monēta
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
