@@ -7,8 +7,8 @@ Es izvēlējos izmantot MIT licenzi, jo tā ir ļoti brīva. Vēlos, lai visi va
 ## Datu drošība 
 mana spēle nevāc nekādus datus no spēlētājiem. Par savu drošību var neraizēties. :)
 ## Kā palaist?
-**Nokopēt šīs repozitorijas HTTPS saiti
-**Atvērt VSCode
-**Nospiest Ctrl+Shift+p
-**Ierakstīt Git Clone
-**&Iekopēt HTTPS saiti un izvēlēties vietu, kur galbāt repozitoriju
+1. Nokopēt šīs repozitorijas HTTPS saiti
+2. Atvērt VSCode
+3. Nospiest Ctrl+Shift+p
+4. Ierakstīt Git Clone
+5. Iekopēt HTTPS saiti un izvēlēties vietu, kur galbāt repozitoriju
