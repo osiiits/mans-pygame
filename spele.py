@@ -41,9 +41,10 @@ bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
 bilde_moneta = pygame.image.load("moneta.png")
 bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
 
-# Spēlētājs un monēta kā taisnstūri: (x, y, platums, augstums)
+# Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
 moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
+skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
 punkti = 0
 
 # --- 3. GALVENAIS SPĒLES CIKLS ---
@@ -74,7 +75,13 @@ while darbojas:
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
 
-    # Monētas krāsa 
+    if speletajs.colliderect(skerslis) and punkti > 0:
+        punkti -= 1
+        skerslis.x = random.randint(20, PLATUMS - 65)
+        skerslis.y = random.randint(50, AUGSTUMS - 65)
+    pygame.draw.rect(ekrans, (220, 50, 50), skerslis)
+
+    # Monēta
     ekrans.blit(bilde_moneta, moneta)
     # Spēlētājs 
     ekrans.blit(bilde_speletajs, speletajs)
