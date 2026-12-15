@@ -21,6 +21,11 @@ TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
 UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
 
+# Fona mūzikas ielāde un palaišana bezgalīgā ciklā (-1)
+pygame.mixer.music.load("muzika.wav")
+pygame.mixer.music.set_volume(0.3)  # Skaļums no 0.0 līdz 1.0 (30%, lai nav pārāk skaļi)
+pygame.mixer.music.play(-1)
+
 # --- 2. LOGA UN OBJEKTU IZVEIDE ---
 ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
 pygame.display.set_caption("Monētu vācējs v0.1")
@@ -79,4 +84,5 @@ while darbojas:
     pygame.display.flip()
     pulkstenis.tick(60)  # 60 kadri sekundē (FPS)
 
+pygame.mixer.music.stop()
 pygame.quit()
