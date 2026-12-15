@@ -103,6 +103,24 @@ while darbojas:
     if punkti >= 10:
         uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
         ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
+
+        meginat = fonts.render("PRESS SPACE TO TRY AGAIN", True, UZVARAS_KRASA)
+        ekrans.blit(meginat, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 10))
+        # sākšana no jauna
+        if taustini[pygame.K_SPACE]:
+            punkti = 0
+            speletajs.x = 280
+            speletajs.y = 180
+            moneta.x = random.randint(20, PLATUMS - 45)
+            moneta.y = random.randint(50, AUGSTUMS - 45)
+            skerslis.x = random.randint(20, PLATUMS - 65)
+            skerslis.y = random.randint(50, AUGSTUMS - 65)
+
+        # iziešana no spēles
+        iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
+        ekrans.blit(iziet, (PLATUMS // 2 - 90, AUGSTUMS // 2 + 30))
+        if taustini[pygame.K_ESCAPE]:
+            darbojas = False
         
     pygame.display.flip()
     pulkstenis.tick(60)  # 60 kadri sekundē (FPS)
