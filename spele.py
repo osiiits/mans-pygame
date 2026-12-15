@@ -18,6 +18,7 @@ FONA_KRASA = (26, 45, 50)        # Tumši zils fons (R, G, B)
 SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
 MONETAS_KRASA = (255, 215, 0)    # Zelta monēta
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
+UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
 
 # --- 2. LOGA UN OBJEKTU IZVEIDE ---
@@ -26,9 +27,13 @@ pygame.display.set_caption("Monētu vācējs v0.1")
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.SysFont("Arial", 24, bold=True)
 
+# monētas bilde 
+bilde_moneta = pygame.image.load("moneta.png")
+bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
+
 # Spēlētājs un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
-moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 25, 25)
+moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
 punkti = 0
 
 # --- 3. GALVENAIS SPĒLES CIKLS ---
@@ -59,11 +64,18 @@ while darbojas:
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
     pygame.draw.rect(ekrans, SPELETAJA_KRASA, speletajs)
-    pygame.draw.ellipse(ekrans, MONETAS_KRASA, moneta)
+
+    # Monētas krāsa 
+    ekrans.blit(bilde_moneta, moneta)
 
     teksts = fonts.render(f"Punkti: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
 
+    # Uzvaras paziņojums
+    if punkti >= 10:
+        uzvara = fonts.render("TU UZVARĒJI!", True, UZVARAS_KRASA)
+        ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
+        
     pygame.display.flip()
     pulkstenis.tick(60)  # 60 kadri sekundē (FPS)
 
