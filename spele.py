@@ -32,6 +32,11 @@ pygame.display.set_caption("Monētu vācējs v0.1")
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.SysFont("Arial", 24, bold=True)
 
+# Spēlētāja bilde 
+bilde_speletajs = pygame.image.load("maiss.png")
+bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
+
+
 # monētas bilde 
 bilde_moneta = pygame.image.load("moneta.png")
 bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
@@ -68,10 +73,12 @@ while darbojas:
 
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
-    pygame.draw.rect(ekrans, SPELETAJA_KRASA, speletajs)
 
     # Monētas krāsa 
     ekrans.blit(bilde_moneta, moneta)
+    # Spēlētājs 
+    ekrans.blit(bilde_speletajs, speletajs)
+
 
     teksts = fonts.render(f"Punkti: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
