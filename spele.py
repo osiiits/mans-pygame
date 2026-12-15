@@ -15,8 +15,6 @@ pygame.init()
 PLATUMS = 600
 AUGSTUMS = 400
 FONA_KRASA = (26, 45, 50)        # Tumši zils fons (R, G, B)
-SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
-MONETAS_KRASA = (255, 215, 0)    # Zelta monēta
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
 UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
@@ -36,10 +34,13 @@ fonts = pygame.font.Font("Minecraft.ttf", 24)
 bilde_speletajs = pygame.image.load("maiss.png")
 bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
 
-
 # monētas bilde 
 bilde_moneta = pygame.image.load("moneta.png")
 bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
+
+# sķērslis bilde
+bilde_skerslis = pygame.image.load("skerslis.png")
+bilde_skerslis = pygame.transform.scale(bilde_skerslis, (50, 50))
 
 # Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
@@ -71,6 +72,8 @@ while darbojas:
         punkti += 1
         moneta.x = random.randint(20, PLATUMS - 45)
         moneta.y = random.randint(50, AUGSTUMS - 45)
+        skerslis.x = random.randint(20, PLATUMS - 65) # Tā lai šķēršļa pozīcija mainās arī pēc monētas savākšanas
+        skerslis.y = random.randint(50, AUGSTUMS - 65)
 
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
@@ -79,8 +82,9 @@ while darbojas:
         punkti -= 1
         skerslis.x = random.randint(20, PLATUMS - 65)
         skerslis.y = random.randint(50, AUGSTUMS - 65)
-    pygame.draw.rect(ekrans, (220, 50, 50), skerslis)
 
+    # ŠĶērslis
+    ekrans.blit(bilde_skerslis, skerslis)
     # Monēta
     ekrans.blit(bilde_moneta, moneta)
     # Spēlētājs 
