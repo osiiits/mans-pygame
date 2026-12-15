@@ -29,6 +29,7 @@ ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
 pygame.display.set_caption("Monētu vācējs v0.1")
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.Font("Minecraft.ttf", 24)
+mazais_fonts = pygame.font.Font("Minecraft.ttf", 16)
 
 # Spēlētāja bilde 
 bilde_speletajs = pygame.image.load("maiss.png")
@@ -77,7 +78,11 @@ while darbojas:
 
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
+    norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
+    ekrans.blit(norade, (PLATUMS - 245, 14))
 
+
+    # Bonuss - šķērslis
     if speletajs.colliderect(skerslis) and punkti > 0:
         punkti -= 1
         skerslis.x = random.randint(20, PLATUMS - 65)
@@ -91,12 +96,12 @@ while darbojas:
     ekrans.blit(bilde_speletajs, speletajs)
 
 
-    teksts = fonts.render(f"Punkti: {punkti}", True, TEKSTA_KRASA)
+    teksts = fonts.render(f"Points: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
 
     # Uzvaras paziņojums
     if punkti >= 10:
-        uzvara = fonts.render("TU UZVAREJI!", True, UZVARAS_KRASA)
+        uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
         ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
         
     pygame.display.flip()
