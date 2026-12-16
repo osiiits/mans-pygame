@@ -143,6 +143,11 @@ while darbojas:
 
     # Uzvaras paziņojums
     if punkti >= 10:
+        skerslis_x = 0
+        skerslis_y = 0
+
+        skerslis1_x = 0
+        skerslis1_y = 0
         uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
         ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
 
