@@ -37,23 +37,18 @@ mazais_fonts = pygame.font.Font("Minecraft.ttf", 16)
 # Fona bilde
 bilde_fons = pygame.image.load("back.png")
 bilde_fons = pygame.transform.scale(bilde_fons, (PLATUMS, AUGSTUMS))
-
 # Spēlētāja bilde 
 bilde_speletajs = pygame.image.load("maiss.png")
 bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
-
 # monētas bilde 
 bilde_moneta = pygame.image.load("moneta.png")
 bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
-
 # sķērslis bilde
 bilde_skerslis = pygame.image.load("skerslis.png")
 bilde_skerslis = pygame.transform.scale(bilde_skerslis, (50, 50))
-
 # spārnu bilde
 bilde_sparni = pygame.image.load("sparni.png")
-bilde_sparni = pygame.transform.scale(bilde_sparni, (45, 90))
-
+bilde_sparni = pygame.transform.scale(bilde_sparni, (45, 110))
 # Ledus bilde
 bilde_ledus = pygame.image.load("ledus.png")
 bilde_ledus = pygame.transform.scale(bilde_ledus, (60, 60))
@@ -80,6 +75,7 @@ skerslis1_x = -3
 skerslis1_y = 2
 
 punkti = 0
+spele_sakta = False
 
 # --- 3. GALVENAIS SPĒLES CIKLS ---
 darbojas = True
@@ -90,6 +86,8 @@ while darbojas:
     for notikums in pygame.event.get():
         if notikums.type == pygame.QUIT:
             darbojas = False
+
+    taustini = pygame.key.get_pressed()  # <--- MAINĪTS: nolasām taustiņus cikla sākumā
 
     # Pārbauda, vai 5 sekunžu bonuss nav beidzies (ja spēle nav uzvarēta)
     if punkti < 10:
@@ -104,15 +102,15 @@ while darbojas:
                 skerslis1_y = 2
                 ledus_beigas_laiks = 0
 
-    # B) Spēlētāja kustība ar bultiņām (un loga robežu pārbaude)
+    # B) Spēlētāja kustība ar bultiņām un WASD(un loga robežu pārbaude)
     taustini = pygame.key.get_pressed()
-    if taustini[pygame.K_LEFT] and speletajs.left > 0:
+    if (taustini[pygame.K_LEFT] or taustini[pygame.K_a]) and speletajs.left > 0:
         speletajs.x -= ATRUMS
-    if taustini[pygame.K_RIGHT] and speletajs.right < PLATUMS:
+    if (taustini[pygame.K_RIGHT] or taustini[pygame.K_d]) and speletajs.right < PLATUMS:
         speletajs.x += ATRUMS
-    if taustini[pygame.K_UP] and speletajs.top > 0:
+    if (taustini[pygame.K_UP] or taustini[pygame.K_w]) and speletajs.top > 0:
         speletajs.y -= ATRUMS
-    if taustini[pygame.K_DOWN] and speletajs.bottom < AUGSTUMS:
+    if (taustini[pygame.K_DOWN] or taustini[pygame.K_s]) and speletajs.bottom < AUGSTUMS:
         speletajs.y += ATRUMS
 
     skerslis.x += skerslis_x
@@ -166,7 +164,7 @@ while darbojas:
         skerslis1.y = random.randint(50, AUGSTUMS - 65)
         
     # D) Zīmēšana uz ekrāna
-    norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
+    norade = mazais_fonts.render("controls - arrows or WASD | Goal - 10p", True, (200, 200, 200))
     ekrans.blit(bilde_fons, (0, 0))
 
     # Bonuss - šķērslis
@@ -212,7 +210,7 @@ while darbojas:
     if ledus_beigas_laiks > pasreizejais_laiks and punkti < 10:
             atlikusas_sekundes = (ledus_beigas_laiks - pasreizejais_laiks) / 1000
             ledus_teksts = mazais_fonts.render(f"Bricks frozen: {atlikusas_sekundes:.1f}s", True, TEKSTA_KRASA)
-            ekrans.blit(ledus_teksts, (15, 56))
+            ekrans.blit(ledus_teksts, (15, 58))
 
     # Uzvaras paziņojums
     if punkti >= 10:
