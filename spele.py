@@ -12,9 +12,8 @@ import random
 pygame.init()
 
 # --- 1. IESTATĪJUMI (DROŠI MAINI ŠĪS VĒRTĪBAS!) ---
-PLATUMS = 600
-AUGSTUMS = 400
-FONA_KRASA = (26, 45, 50)        # Tumši zils fons (R, G, B)
+PLATUMS = 800
+AUGSTUMS = 600
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
 UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
@@ -108,9 +107,8 @@ while darbojas:
         skerslis1.y = random.randint(50, AUGSTUMS - 65)
         
     # D) Zīmēšana uz ekrāna
-    ekrans.fill(FONA_KRASA)
-    ekrans.blit(bilde_fons, (0, 0))
     norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
+    ekrans.blit(bilde_fons, (0, 0))
 
     # Bonuss - šķērslis
     if speletajs.colliderect(skerslis) and punkti > 0:
@@ -139,6 +137,7 @@ while darbojas:
 
     teksts = fonts.render(f"Points: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
+    ekrans.blit(norade, (15, AUGSTUMS - 30))
 
     # Uzvaras paziņojums
     if punkti >= 10:
@@ -169,7 +168,7 @@ while darbojas:
             skerslis_y = 2
             skerslis1_x = -3
             skerslis1_y = 2
-            ATRUUMS = 5
+            ATRUMS = 5
 
         # iziešana no spēles
         iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
