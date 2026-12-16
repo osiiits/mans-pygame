@@ -54,11 +54,11 @@ skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGS
 skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
 
 # ŠĶĒRŠĻU kustības ātrumi
-skerslis_x = 3
-skerslis_y = 2
+skerslis_x = 5
+skerslis_y = 5
 
-skerslis1_x = -2
-skerslis1_y = 3
+skerslis1_x = -5
+skerslis1_y = 5
 
 punkti = 0
 
@@ -119,6 +119,13 @@ while darbojas:
         skerslis.x = random.randint(20, PLATUMS - 65)
         skerslis.y = random.randint(50, AUGSTUMS - 65)
 
+        skerslis1.x = random.randint(20, PLATUMS - 65)
+        skerslis1.y = random.randint(50, AUGSTUMS - 65)
+    elif speletajs.colliderect(skerslis1) and punkti > 0:
+        punkti -= 1
+        skerslis.x = random.randint(20, PLATUMS - 65)
+        skerslis.y = random.randint(50, AUGSTUMS - 65)
+        
         skerslis1.x = random.randint(20, PLATUMS - 65)
         skerslis1.y = random.randint(50, AUGSTUMS - 65)
 
