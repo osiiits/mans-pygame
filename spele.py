@@ -19,6 +19,8 @@ UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
 SPARNU_IESPEJA = 0.30            # 30% iespēja, ka parādīsies
 SPARNU_ILGUMS = 5000             # 5 sekundes (5000 milisekundes)
+LEDUS_IESPEJA = 0.30            # 30% iespēja, ka parādīsies
+LEDUS_ILGUMS = 3000             # 3 sekundes (3000 milisekundes)
 
 # Fona mūzikas ielāde un palaišana bezgalīgā ciklā (-1)
 pygame.mixer.music.load("muzika.wav")
@@ -52,14 +54,23 @@ bilde_skerslis = pygame.transform.scale(bilde_skerslis, (50, 50))
 bilde_sparni = pygame.image.load("sparni.png")
 bilde_sparni = pygame.transform.scale(bilde_sparni, (45, 90))
 
+# Ledus bilde
+bilde_ledus = pygame.image.load("ledus.png")
+bilde_ledus = pygame.transform.scale(bilde_ledus, (60, 60))
+
 # Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
 moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
 skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
 skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
+
 sparnu_bonuss = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 45, 45)
 sparni_redzami = random.random() < SPARNU_IESPEJA  # sākotnējā 30% pārbaude
 sparnu_beigas_laiks = 0
+
+ledus_bonuss = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 40, 40)
+ledus_redzams = random.random() < LEDUS_IESPEJA  # sākotnējā 30% pārbaude
+ledus_beigas_laiks = 0
 
 # ŠĶĒRŠĻU kustības ātrumi
 skerslis_x = 3
@@ -85,6 +96,13 @@ while darbojas:
         if sparnu_beigas_laiks > 0 and pasreizejais_laiks >= sparnu_beigas_laiks:
             ATRUMS = 5
             sparnu_beigas_laiks = 0
+    if punkti < 10:
+            if ledus_beigas_laiks > 0 and pasreizejais_laiks >= ledus_beigas_laiks:
+                skerslis_x = 3
+                skerslis_y = 2
+                skerslis1_x = -3
+                skerslis1_y = 2
+                ledus_beigas_laiks = 0
 
     # B) Spēlētāja kustība ar bultiņām (un loga robežu pārbaude)
     taustini = pygame.key.get_pressed()
@@ -117,11 +135,24 @@ while darbojas:
             sparnu_bonuss.y = random.randint(50, AUGSTUMS - 65)
             sparni_redzami = True
 
+        if not ledus_redzams and random.random() < LEDUS_IESPEJA:
+            ledus_bonuss.x = random.randint(20, PLATUMS - 65)
+            ledus_bonuss.y = random.randint(50, AUGSTUMS - 65)
+            ledus_redzams = True
+
     # sadursme darbojas tikai tad, ja bonuss ir redzams
     if sparni_redzami and speletajs.colliderect(sparnu_bonuss):
         ATRUMS *= 1.5
         sparnu_beigas_laiks = pasreizejais_laiks + SPARNU_ILGUMS
         sparni_redzami = False
+
+    if ledus_redzams and speletajs.colliderect(ledus_bonuss):
+            skerslis_x = 0
+            skerslis_y = 0
+            skerslis1_x = 0
+            skerslis1_y = 0
+            ledus_beigas_laiks = pasreizejais_laiks + LEDUS_ILGUMS
+            ledus_redzams = False
 
     # C) Sadursmes pārbaude: vai spēlētājs pieskārās monētai?
     if speletajs.colliderect(moneta):
@@ -131,7 +162,6 @@ while darbojas:
 
         skerslis.x = random.randint(20, PLATUMS - 65) # Tā lai šķēršļa pozīcija mainās arī pēc monētas savākšanas
         skerslis.y = random.randint(50, AUGSTUMS - 65)
-
         skerslis1.x = random.randint(20, PLATUMS - 65)
         skerslis1.y = random.randint(50, AUGSTUMS - 65)
         
@@ -160,9 +190,11 @@ while darbojas:
     ekrans.blit(bilde_skerslis, skerslis1)
     # Monēta
     ekrans.blit(bilde_moneta, moneta)
-    # spārnu bonuss tiek zīmēts tikai tad, ja bonuss_redzams ir True
+    # bonuss tiek zīmēts tikai tad, ja bonuss_redzams ir True
     if sparni_redzami:
         ekrans.blit(bilde_sparni, sparnu_bonuss)
+    if ledus_redzams:
+        ekrans.blit(bilde_ledus, ledus_bonuss)
     # Spēlētājs 
     ekrans.blit(bilde_speletajs, speletajs)
 
@@ -171,11 +203,16 @@ while darbojas:
     ekrans.blit(teksts, (15, 12))
     ekrans.blit(norade, (15, AUGSTUMS - 30))
 
-    # <--- JAUNS: Ekrānā parāda atlikušās sekundes, kamēr bonuss aktīvs
+    # Ekrānā parāda atlikušās sekundes, kamēr bonuss aktīvs
     if sparnu_beigas_laiks > pasreizejais_laiks and punkti < 10:
         atlikusas_sekundes = (sparnu_beigas_laiks - pasreizejais_laiks) / 1000
         sparnu_teksts = mazais_fonts.render(f"Speed 1.5x: {atlikusas_sekundes:.1f}s", True, TEKSTA_KRASA)
         ekrans.blit(sparnu_teksts, (15, 42))
+
+    if ledus_beigas_laiks > pasreizejais_laiks and punkti < 10:
+            atlikusas_sekundes = (ledus_beigas_laiks - pasreizejais_laiks) / 1000
+            ledus_teksts = mazais_fonts.render(f"Bricks frozen: {atlikusas_sekundes:.1f}s", True, TEKSTA_KRASA)
+            ekrans.blit(ledus_teksts, (15, 56))
 
     # Uzvaras paziņojums
     if punkti >= 10:
