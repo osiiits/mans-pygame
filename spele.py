@@ -54,11 +54,11 @@ skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGS
 skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
 
 # ŠĶĒRŠĻU kustības ātrumi
-skerslis_x = 5
-skerslis_y = 5
+skerslis_x = 3
+skerslis_y = 2
 
-skerslis1_x = -5
-skerslis1_y = 5
+skerslis1_x = -3
+skerslis1_y = 2
 
 punkti = 0
 
@@ -109,9 +109,8 @@ while darbojas:
         
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
-    norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
     ekrans.blit(bilde_fons, (0, 0))
-
+    norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
 
     # Bonuss - šķērslis
     if speletajs.colliderect(skerslis) and punkti > 0:
@@ -145,14 +144,16 @@ while darbojas:
     if punkti >= 10:
         skerslis_x = 0
         skerslis_y = 0
-
         skerslis1_x = 0
         skerslis1_y = 0
+
+        ATRUMS = 0
+
         uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
-        ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
+        ekrans.blit(uzvara, (PLATUMS // 2 - 60, AUGSTUMS // 2 - 45))
 
         meginat = fonts.render(" OR PRESS SPACE TO TRY AGAIN", True, UZVARAS_KRASA)
-        ekrans.blit(meginat, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 30))
+        ekrans.blit(meginat, (PLATUMS // 2 - 220, AUGSTUMS // 2 + 40))
         # sākšana no jauna
         if taustini[pygame.K_SPACE]:
             punkti = 0
@@ -164,10 +165,15 @@ while darbojas:
             skerslis.y = random.randint(50, AUGSTUMS - 65)
             skerslis1.x = random.randint(20, PLATUMS - 65)
             skerslis1.y = random.randint(50, AUGSTUMS - 65)
+            skerslis_x = 3
+            skerslis_y = 2
+            skerslis1_x = -3
+            skerslis1_y = 2
+            ATRUUMS = 5
 
         # iziešana no spēles
         iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
-        ekrans.blit(iziet, (PLATUMS // 2 - 90, AUGSTUMS // 2 + 10))
+        ekrans.blit(iziet, (PLATUMS // 2 - 130, AUGSTUMS // 2 + 5))
         if taustini[pygame.K_ESCAPE]:
             darbojas = False
         
