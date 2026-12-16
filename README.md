@@ -1,7 +1,8 @@
 Oskars Liepiņš,
 10.B,
 Miķelis ir arbūzēdājs.
-
+## AUTORS
+Oskars Liepiņš 10.B
 ## LICENSE
 Es izvēlējos izmantot MIT licenzi, jo tā ir ļoti brīva. Vēlos, lai visi varētu to izmantot un visi būtu ieguvēji.
 ## Datu drošība 
