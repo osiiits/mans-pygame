@@ -17,6 +17,8 @@ AUGSTUMS = 600
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
 UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
+SPARNU_IESPEJA = 0.30            # 30% iespēja, ka parādīsies
+SPARNU_ILGUMS = 5000             # 5 sekundes (5000 milisekundes)
 
 # Fona mūzikas ielāde un palaišana bezgalīgā ciklā (-1)
 pygame.mixer.music.load("muzika.wav")
@@ -46,11 +48,18 @@ bilde_moneta = pygame.transform.scale(bilde_moneta, (70, 130))
 bilde_skerslis = pygame.image.load("skerslis.png")
 bilde_skerslis = pygame.transform.scale(bilde_skerslis, (50, 50))
 
+# spārnu bilde
+bilde_sparni = pygame.image.load("sparni.png")
+bilde_sparni = pygame.transform.scale(bilde_sparni, (45, 90))
+
 # Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
 moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
 skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
 skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
+sparnu_bonuss = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 45, 45)
+sparni_redzami = random.random() < SPARNU_IESPEJA  # sākotnējā 30% pārbaude
+sparnu_beigas_laiks = 0
 
 # ŠĶĒRŠĻU kustības ātrumi
 skerslis_x = 3
@@ -64,10 +73,18 @@ punkti = 0
 # --- 3. GALVENAIS SPĒLES CIKLS ---
 darbojas = True
 while darbojas:
+    pasreizejais_laiks = pygame.time.get_ticks()  # pašreizējais laiks (ms)
+
     # A) Notikumu pārbaude (loga aizvēršana)
     for notikums in pygame.event.get():
         if notikums.type == pygame.QUIT:
             darbojas = False
+
+    # Pārbauda, vai 5 sekunžu bonuss nav beidzies (ja spēle nav uzvarēta)
+    if punkti < 10:
+        if sparnu_beigas_laiks > 0 and pasreizejais_laiks >= sparnu_beigas_laiks:
+            ATRUMS = 5
+            sparnu_beigas_laiks = 0
 
     # B) Spēlētāja kustība ar bultiņām (un loga robežu pārbaude)
     taustini = pygame.key.get_pressed()
@@ -93,6 +110,18 @@ while darbojas:
         skerslis1_x = -skerslis1_x
     if skerslis1.top <= 0 or skerslis1.bottom >= AUGSTUMS:
         skerslis1_y = -skerslis1_y
+
+    # ja bonuss nav uz ekrāna, ar 30% iespēju tas parādās jaunā vietā
+        if not sparni_redzami and random.random() < SPARNU_IESPEJA:
+            sparnu_bonuss.x = random.randint(20, PLATUMS - 65)
+            sparnu_bonuss.y = random.randint(50, AUGSTUMS - 65)
+            sparni_redzami = True
+
+    # sadursme darbojas tikai tad, ja bonuss ir redzams
+    if sparni_redzami and speletajs.colliderect(sparnu_bonuss):
+        ATRUMS *= 1.5
+        sparnu_beigas_laiks = pasreizejais_laiks + SPARNU_ILGUMS
+        sparni_redzami = False
 
     # C) Sadursmes pārbaude: vai spēlētājs pieskārās monētai?
     if speletajs.colliderect(moneta):
@@ -131,6 +160,9 @@ while darbojas:
     ekrans.blit(bilde_skerslis, skerslis1)
     # Monēta
     ekrans.blit(bilde_moneta, moneta)
+    # spārnu bonuss tiek zīmēts tikai tad, ja bonuss_redzams ir True
+    if sparni_redzami:
+        ekrans.blit(bilde_sparni, sparnu_bonuss)
     # Spēlētājs 
     ekrans.blit(bilde_speletajs, speletajs)
 
@@ -138,6 +170,12 @@ while darbojas:
     teksts = fonts.render(f"Points: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
     ekrans.blit(norade, (15, AUGSTUMS - 30))
+
+    # <--- JAUNS: Ekrānā parāda atlikušās sekundes, kamēr bonuss aktīvs
+    if sparnu_beigas_laiks > pasreizejais_laiks and punkti < 10:
+        atlikusas_sekundes = (sparnu_beigas_laiks - pasreizejais_laiks) / 1000
+        sparnu_teksts = mazais_fonts.render(f"Speed 1.5x: {atlikusas_sekundes:.1f}s", True, TEKSTA_KRASA)
+        ekrans.blit(sparnu_teksts, (15, 42))
 
     # Uzvaras paziņojums
     if punkti >= 10:
