@@ -47,6 +47,15 @@ bilde_skerslis = pygame.transform.scale(bilde_skerslis, (50, 50))
 speletajs = pygame.Rect(280, 180, 40, 40)
 moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
 skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
+skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
+
+# ŠĶĒRŠĻU kustības ātrumi
+skerslis_x = 3
+skerslis_y = 2
+
+skerslis1_x = -2
+skerslis1_y = 3
+
 punkti = 0
 
 # --- 3. GALVENAIS SPĒLES CIKLS ---
@@ -68,14 +77,32 @@ while darbojas:
     if taustini[pygame.K_DOWN] and speletajs.bottom < AUGSTUMS:
         speletajs.y += ATRUMS
 
+    skerslis.x += skerslis_x
+    skerslis.y += skerslis_y
+    if skerslis.left <= 0 or skerslis.right >= PLATUMS:
+        skerslis_x = -skerslis_x  # Maina virzienu pa X asi
+    if skerslis.top <= 0 or skerslis.bottom >= AUGSTUMS:
+        skerslis_y = -skerslis_y  # Maina virzienu pa Y asi
+
+    skerslis1.x += skerslis1_x
+    skerslis1.y += skerslis1_y
+    if skerslis1.left <= 0 or skerslis1.right >= PLATUMS:
+        skerslis1_x = -skerslis1_x
+    if skerslis1.top <= 0 or skerslis1.bottom >= AUGSTUMS:
+        skerslis1_y = -skerslis1_y
+
     # C) Sadursmes pārbaude: vai spēlētājs pieskārās monētai?
     if speletajs.colliderect(moneta):
         punkti += 1
         moneta.x = random.randint(20, PLATUMS - 45)
         moneta.y = random.randint(50, AUGSTUMS - 45)
+
         skerslis.x = random.randint(20, PLATUMS - 65) # Tā lai šķēršļa pozīcija mainās arī pēc monētas savākšanas
         skerslis.y = random.randint(50, AUGSTUMS - 65)
 
+        skerslis1.x = random.randint(20, PLATUMS - 65)
+        skerslis1.y = random.randint(50, AUGSTUMS - 65)
+        
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
     norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
@@ -88,8 +115,12 @@ while darbojas:
         skerslis.x = random.randint(20, PLATUMS - 65)
         skerslis.y = random.randint(50, AUGSTUMS - 65)
 
-    # ŠĶērslis
+        skerslis1.x = random.randint(20, PLATUMS - 65)
+        skerslis1.y = random.randint(50, AUGSTUMS - 65)
+
+    # ŠĶērsli
     ekrans.blit(bilde_skerslis, skerslis)
+    ekrans.blit(bilde_skerslis, skerslis1)
     # Monēta
     ekrans.blit(bilde_moneta, moneta)
     # Spēlētājs 
@@ -115,6 +146,8 @@ while darbojas:
             moneta.y = random.randint(50, AUGSTUMS - 45)
             skerslis.x = random.randint(20, PLATUMS - 65)
             skerslis.y = random.randint(50, AUGSTUMS - 65)
+            skerslis1.x = random.randint(20, PLATUMS - 65)
+            skerslis1.y = random.randint(50, AUGSTUMS - 65)
 
         # iziešana no spēles
         iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
