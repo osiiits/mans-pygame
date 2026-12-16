@@ -31,6 +31,10 @@ pulkstenis = pygame.time.Clock()
 fonts = pygame.font.Font("Minecraft.ttf", 24)
 mazais_fonts = pygame.font.Font("Minecraft.ttf", 16)
 
+# Fona bilde
+bilde_fons = pygame.image.load("back.png")
+bilde_fons = pygame.transform.scale(bilde_fons, (PLATUMS, AUGSTUMS))
+
 # Spēlētāja bilde 
 bilde_speletajs = pygame.image.load("maiss.png")
 bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
@@ -106,7 +110,7 @@ while darbojas:
     # D) Zīmēšana uz ekrāna
     ekrans.fill(FONA_KRASA)
     norade = mazais_fonts.render("controls - arrows | Goal - 10p", True, (200, 200, 200))
-    ekrans.blit(norade, (PLATUMS - 245, 14))
+    ekrans.blit(bilde_fons, (0, 0))
 
 
     # Bonuss - šķērslis
@@ -135,8 +139,8 @@ while darbojas:
         uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
         ekrans.blit(uzvara, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 90))
 
-        meginat = fonts.render("PRESS SPACE TO TRY AGAIN", True, UZVARAS_KRASA)
-        ekrans.blit(meginat, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 10))
+        meginat = fonts.render(" OR PRESS SPACE TO TRY AGAIN", True, UZVARAS_KRASA)
+        ekrans.blit(meginat, (PLATUMS // 2 - 90, AUGSTUMS // 2 - 30))
         # sākšana no jauna
         if taustini[pygame.K_SPACE]:
             punkti = 0
@@ -151,7 +155,7 @@ while darbojas:
 
         # iziešana no spēles
         iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
-        ekrans.blit(iziet, (PLATUMS // 2 - 90, AUGSTUMS // 2 + 30))
+        ekrans.blit(iziet, (PLATUMS // 2 - 90, AUGSTUMS // 2 + 10))
         if taustini[pygame.K_ESCAPE]:
             darbojas = False
         
