@@ -12,8 +12,8 @@ import random
 pygame.init()
 
 # --- 1. IESTATĪJUMI (DROŠI MAINI ŠĪS VĒRTĪBAS!) ---
-PLATUMS = 800
-AUGSTUMS = 600
+PLATUMS = 600
+AUGSTUMS = 400
 TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
 UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
@@ -37,7 +37,7 @@ mazais_fonts = pygame.font.Font("Minecraft.ttf", 16)
 # Fona bilde
 bilde_fons = pygame.image.load("back.png")
 bilde_fons = pygame.transform.scale(bilde_fons, (PLATUMS, AUGSTUMS))
-# Spēlētāja bilde 
+# spēlētāja bilde
 bilde_speletajs = pygame.image.load("maiss.png")
 bilde_speletajs = pygame.transform.scale(bilde_speletajs, (70, 70))
 # monētas bilde 
@@ -55,11 +55,11 @@ bilde_ledus = pygame.transform.scale(bilde_ledus, (60, 60))
 
 # Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
-moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 50, 30)
-skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
-skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 50, 50)
+moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 40, 40)
+skerslis = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 40, 40)
+skerslis1 = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 40, 40)
 
-sparnu_bonuss = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 45, 45)
+sparnu_bonuss = pygame.Rect(random.randint(20, PLATUMS - 65), random.randint(50, AUGSTUMS - 65), 40, 40)
 sparni_redzami = random.random() < SPARNU_IESPEJA  # sākotnējā 30% pārbaude
 sparnu_beigas_laiks = 0
 
@@ -76,6 +76,7 @@ skerslis1_y = 2
 
 punkti = 0
 spele_sakta = False
+spele_pauzeta = False
 
 # --- 3. GALVENAIS SPĒLES CIKLS ---
 darbojas = True
@@ -87,8 +88,38 @@ while darbojas:
         if notikums.type == pygame.QUIT:
             darbojas = False
 
-    taustini = pygame.key.get_pressed()  # <--- MAINĪTS: nolasām taustiņus cikla sākumā
+    taustini = pygame.key.get_pressed()  # nolasām taustiņus cikla sākumā
 
+    if not spele_sakta:
+            ekrans.blit(bilde_fons, (0, 0))
+    
+            # Puscaurspīdīgs tumšs slānis, lai teksts labāk izceltos
+            overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 150))
+            ekrans.blit(overlay, (0, 0))
+
+            virsraksts = fonts.render("MONETU VACEJS", True, UZVARAS_KRASA)
+            apraksts = mazais_fonts.render("GET 10 COINS!", True, TEKSTA_KRASA)
+            vadiba = mazais_fonts.render("MOVEMENT: ARROW KEYS OR WASD", True, (200, 200, 200))
+            sakt_teksts = fonts.render("PRESS ENTER TO START", True, UZVARAS_KRASA)
+            iziet_teksts = mazais_fonts.render("PRESS ESC TO QUIT", True, (200, 200, 200))
+  
+            ekrans.blit(virsraksts, (PLATUMS // 2 - virsraksts.get_width() // 2, 75))
+            ekrans.blit(apraksts, (PLATUMS // 2 - apraksts.get_width() // 2, 125))
+            ekrans.blit(vadiba, (PLATUMS // 2 - vadiba.get_width() // 2, 155))
+            ekrans.blit(sakt_teksts, (PLATUMS // 2 - sakt_teksts.get_width() // 2, 225))
+            ekrans.blit(iziet_teksts, (PLATUMS // 2 - iziet_teksts.get_width() // 2, 270))
+  
+            if taustini[pygame.K_RETURN] or taustini[pygame.K_SPACE]:
+                spele_sakta = True
+                pygame.time.delay(150)  # Neliela pauze, lai uzreiz nenostrādātu restartēšana
+            if taustini[pygame.K_ESCAPE]:
+                darbojas = False      
+
+            pygame.display.flip()
+            pulkstenis.tick(60)
+            continue  # Izlaid pārējo spēles ciklu, kamēr esam izvēlnē 
+       
     # Pārbauda, vai 5 sekunžu bonuss nav beidzies (ja spēle nav uzvarēta)
     if punkti < 10:
         if sparnu_beigas_laiks > 0 and pasreizejais_laiks >= sparnu_beigas_laiks:
@@ -103,7 +134,6 @@ while darbojas:
                 ledus_beigas_laiks = 0
 
     # B) Spēlētāja kustība ar bultiņām un WASD(un loga robežu pārbaude)
-    taustini = pygame.key.get_pressed()
     if (taustini[pygame.K_LEFT] or taustini[pygame.K_a]) and speletajs.left > 0:
         speletajs.x -= ATRUMS
     if (taustini[pygame.K_RIGHT] or taustini[pygame.K_d]) and speletajs.right < PLATUMS:
@@ -212,14 +242,45 @@ while darbojas:
             ledus_teksts = mazais_fonts.render(f"Bricks frozen: {atlikusas_sekundes:.1f}s", True, TEKSTA_KRASA)
             ekrans.blit(ledus_teksts, (15, 58))
 
+    if taustini[pygame.K_ESCAPE]:
+        spele_pauzeta = True
+
+    if spele_pauzeta:
+        overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 150))
+        ekrans.blit(overlay, (0, 0))
+
+        pauze = fonts.render("GAME PAUSED", True, TEKSTA_KRASA)
+        ekrans.blit(pauze, (PLATUMS // 2 - pauze.get_width() // 2, 75))
+        atsakt = fonts.render("PRESS ENTER OR SPACE TO RESUME", True, TEKSTA_KRASA)
+        ekrans.blit(atsakt, (PLATUMS // 2 - atsakt.get_width() // 2, 125))
+
+        skerslis_x = 0
+        skerslis_y = 0
+        skerslis1_x = 0
+        skerslis1_y = 0
+        ATRUMS = 0
+        if taustini[pygame.K_RETURN] or taustini[pygame.K_SPACE]:
+            spele_pauzeta = False
+            skerslis_x = 3
+            skerslis_y = 2
+            skerslis1_x = -3
+            skerslis1_y = 2
+            ATRUMS = 5
+
     # Uzvaras paziņojums
     if punkti >= 10:
         skerslis_x = 0
         skerslis_y = 0
         skerslis1_x = 0
         skerslis1_y = 0
-
         ATRUMS = 0
+
+        # Puscaurspīdīgs tumšs slānis, lai teksts labāk izceltos
+        overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 150))
+        ekrans.blit(overlay, (0, 0))
+        
 
         uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
         ekrans.blit(uzvara, (PLATUMS // 2 - 60, AUGSTUMS // 2 - 45))
