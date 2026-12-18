@@ -19,8 +19,8 @@ UZVARAS_KRASA = (255, 215, 0)    # Uzvaras krāsa
 ATRUMS = 5                       # Spēlētāja kustības ātrums
 SPARNU_IESPEJA = 0.30            # 30% iespēja, ka parādīsies
 SPARNU_ILGUMS = 5000             # 5 sekundes (5000 milisekundes)
-LEDUS_IESPEJA = 0.30            # 30% iespēja, ka parādīsies
-LEDUS_ILGUMS = 3000             # 3 sekundes (3000 milisekundes)
+LEDUS_IESPEJA = 0.30             # 30% iespēja, ka parādīsies
+LEDUS_ILGUMS = 3000              # 3 sekundes (3000 milisekundes)
 
 # Fona mūzikas ielāde un palaišana bezgalīgā ciklā (-1)
 pygame.mixer.music.load("muzika.wav")
@@ -33,6 +33,7 @@ pygame.display.set_caption("Monētu vācējs v0.1")
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.Font("Minecraft.ttf", 24)
 mazais_fonts = pygame.font.Font("Minecraft.ttf", 16)
+lielais_fonts = pygame.font.Font("Minecraft.ttf", 48)
 
 # Fona bilde
 bilde_fons = pygame.image.load("back.png")
@@ -52,6 +53,9 @@ bilde_sparni = pygame.transform.scale(bilde_sparni, (45, 110))
 # Ledus bilde
 bilde_ledus = pygame.image.load("ledus.png")
 bilde_ledus = pygame.transform.scale(bilde_ledus, (60, 60))
+# sirds bilde
+bilde_sirds = pygame.image.load("sirds.png")
+bilde_sirds = pygame.transform.scale(bilde_sirds, (80, 80))
 
 # Spēlētājs, sķērslis un monēta kā taisnstūri: (x, y, platums, augstums)
 speletajs = pygame.Rect(280, 180, 40, 40)
@@ -75,6 +79,7 @@ skerslis1_x = -3
 skerslis1_y = 2
 
 punkti = 0
+dzivibas = 3
 spele_sakta = False
 spele_pauzeta = False
 
@@ -98,7 +103,7 @@ while darbojas:
             overlay.fill((0, 0, 0, 150))
             ekrans.blit(overlay, (0, 0))
 
-            virsraksts = fonts.render("MONETU VACEJS", True, UZVARAS_KRASA)
+            virsraksts = lielais_fonts.render("MONETU VACEJS", True, UZVARAS_KRASA)
             apraksts = mazais_fonts.render("GET 10 COINS!", True, TEKSTA_KRASA)
             vadiba = mazais_fonts.render("MOVEMENT: ARROW KEYS OR WASD", True, (200, 200, 200))
             sakt_teksts = fonts.render("PRESS ENTER TO START", True, UZVARAS_KRASA)
@@ -187,26 +192,21 @@ while darbojas:
         punkti += 1
         moneta.x = random.randint(20, PLATUMS - 45)
         moneta.y = random.randint(50, AUGSTUMS - 45)
-
-        skerslis.x = random.randint(20, PLATUMS - 65) # Tā lai šķēršļa pozīcija mainās arī pēc monētas savākšanas
-        skerslis.y = random.randint(50, AUGSTUMS - 65)
-        skerslis1.x = random.randint(20, PLATUMS - 65)
-        skerslis1.y = random.randint(50, AUGSTUMS - 65)
         
     # D) Zīmēšana uz ekrāna
     norade = mazais_fonts.render("controls - arrows or WASD | Goal - 10p", True, (200, 200, 200))
     ekrans.blit(bilde_fons, (0, 0))
 
     # Bonuss - šķērslis
-    if speletajs.colliderect(skerslis) and punkti > 0:
-        punkti -= 1
+    if speletajs.colliderect(skerslis):
+        dzivibas -= 1
         skerslis.x = random.randint(20, PLATUMS - 65)
         skerslis.y = random.randint(50, AUGSTUMS - 65)
 
         skerslis1.x = random.randint(20, PLATUMS - 65)
         skerslis1.y = random.randint(50, AUGSTUMS - 65)
-    elif speletajs.colliderect(skerslis1) and punkti > 0:
-        punkti -= 1
+    elif speletajs.colliderect(skerslis1):
+        dzivibas -= 1
         skerslis.x = random.randint(20, PLATUMS - 65)
         skerslis.y = random.randint(50, AUGSTUMS - 65)
         
@@ -225,7 +225,50 @@ while darbojas:
         ekrans.blit(bilde_ledus, ledus_bonuss)
     # Spēlētājs 
     ekrans.blit(bilde_speletajs, speletajs)
+    # dzīvības
+    if dzivibas == 3:
+        ekrans.blit(bilde_sirds, (220, -15))
+        ekrans.blit(bilde_sirds, (260, -15))
+        ekrans.blit(bilde_sirds, (300, -15))
+    elif dzivibas == 2:
+        ekrans.blit(bilde_sirds, (220, -15))
+        ekrans.blit(bilde_sirds, (260, -15))
+    elif dzivibas == 1:
+        ekrans.blit(bilde_sirds, (220, -15))
+    else:
+        # Puscaurspīdīgs tumšs slānis, lai teksts labāk izceltos
+        overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 150))
+        ekrans.blit(overlay, (0, 0))
 
+        skerslis_x = 0
+        skerslis_y = 0
+        skerslis1_x = 0
+        skerslis1_y = 0
+        ATRUMS = 0
+
+        zaudeji = lielais_fonts.render("YOU LOSE!", True, (255, 0, 0))
+        ekrans.blit(zaudeji, (PLATUMS // 2 - zaudeji.get_width() // 2, AUGSTUMS // 2 - 50))
+
+        meginat = fonts.render("PRESS SPACE TO TRY AGAIN", True, (255, 0, 0))
+        ekrans.blit(meginat, (PLATUMS // 2 - meginat.get_width() // 2, AUGSTUMS // 2 + 40))
+        # sākšana no jauna
+        if taustini[pygame.K_SPACE]:
+            dzivibas = 3
+            punkti = 0
+            speletajs.x = 280
+            speletajs.y = 180
+            moneta.x = random.randint(20, PLATUMS - 45)
+            moneta.y = random.randint(50, AUGSTUMS - 45)
+            skerslis.x = random.randint(20, PLATUMS - 65)
+            skerslis.y = random.randint(50, AUGSTUMS - 65)
+            skerslis1.x = random.randint(20, PLATUMS - 65)
+            skerslis1.y = random.randint(50, AUGSTUMS - 65)
+            skerslis_x = 3
+            skerslis_y = 2
+            skerslis1_x = -3
+            skerslis1_y = 2
+            ATRUMS = 5
 
     teksts = fonts.render(f"Points: {punkti}", True, TEKSTA_KRASA)
     ekrans.blit(teksts, (15, 12))
@@ -244,29 +287,29 @@ while darbojas:
 
     if taustini[pygame.K_ESCAPE]:
         spele_pauzeta = True
+    if punkti < 10 and dzivibas > 0:
+        if spele_pauzeta:
+            overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 150))
+            ekrans.blit(overlay, (0, 0))
 
-    if spele_pauzeta:
-        overlay = pygame.Surface((PLATUMS, AUGSTUMS), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 150))
-        ekrans.blit(overlay, (0, 0))
+            pauze = lielais_fonts.render("GAME PAUSED", True, TEKSTA_KRASA)
+            ekrans.blit(pauze, (PLATUMS // 2 - pauze.get_width() // 2, 75))
+            atsakt = fonts.render("PRESS ENTER OR SPACE TO RESUME", True, TEKSTA_KRASA)
+            ekrans.blit(atsakt, (PLATUMS // 2 - atsakt.get_width() // 2, 125))
 
-        pauze = fonts.render("GAME PAUSED", True, TEKSTA_KRASA)
-        ekrans.blit(pauze, (PLATUMS // 2 - pauze.get_width() // 2, 75))
-        atsakt = fonts.render("PRESS ENTER OR SPACE TO RESUME", True, TEKSTA_KRASA)
-        ekrans.blit(atsakt, (PLATUMS // 2 - atsakt.get_width() // 2, 125))
-
-        skerslis_x = 0
-        skerslis_y = 0
-        skerslis1_x = 0
-        skerslis1_y = 0
-        ATRUMS = 0
-        if taustini[pygame.K_RETURN] or taustini[pygame.K_SPACE]:
-            spele_pauzeta = False
-            skerslis_x = 3
-            skerslis_y = 2
-            skerslis1_x = -3
-            skerslis1_y = 2
-            ATRUMS = 5
+            skerslis_x = 0
+            skerslis_y = 0
+            skerslis1_x = 0
+            skerslis1_y = 0
+            ATRUMS = 0
+            if taustini[pygame.K_RETURN] or taustini[pygame.K_SPACE]:
+                spele_pauzeta = False
+                skerslis_x = 3
+                skerslis_y = 2
+                skerslis1_x = -3
+                skerslis1_y = 2
+                ATRUMS = 5
 
     # Uzvaras paziņojums
     if punkti >= 10:
@@ -282,11 +325,11 @@ while darbojas:
         ekrans.blit(overlay, (0, 0))
         
 
-        uzvara = fonts.render("YOU WIN!", True, UZVARAS_KRASA)
-        ekrans.blit(uzvara, (PLATUMS // 2 - 60, AUGSTUMS // 2 - 45))
+        uzvara = lielais_fonts.render("YOU WIN!", True, UZVARAS_KRASA)
+        ekrans.blit(uzvara, (PLATUMS // 2 - uzvara.get_width() // 2, AUGSTUMS // 2 - 50))
 
-        meginat = fonts.render(" OR PRESS SPACE TO TRY AGAIN", True, UZVARAS_KRASA)
-        ekrans.blit(meginat, (PLATUMS // 2 - 220, AUGSTUMS // 2 + 40))
+        meginat = fonts.render(" OR PRESS SPACE TO TRY AGAIN", True, TEKSTA_KRASA)
+        ekrans.blit(meginat, (PLATUMS // 2 - meginat.get_width() // 2, AUGSTUMS // 2 + 40))
         # sākšana no jauna
         if taustini[pygame.K_SPACE]:
             punkti = 0
@@ -303,10 +346,11 @@ while darbojas:
             skerslis1_x = -3
             skerslis1_y = 2
             ATRUMS = 5
+            dzivibas = 3
 
         # iziešana no spēles
-        iziet = fonts.render("PRESS ESC TO EXIT", True, UZVARAS_KRASA)
-        ekrans.blit(iziet, (PLATUMS // 2 - 130, AUGSTUMS // 2 + 5))
+        iziet = fonts.render("PRESS ESC TO EXIT", True, TEKSTA_KRASA)
+        ekrans.blit(iziet, (PLATUMS // 2 - iziet.get_width() // 2, AUGSTUMS // 2 + 5))
         if taustini[pygame.K_ESCAPE]:
             darbojas = False
         
